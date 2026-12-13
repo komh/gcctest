@@ -15,7 +15,9 @@ RM := rm -f
 TEST_DIRS := . c99 c11 cext cxx11
 TEST_SRCS := $(foreach d,$(TEST_DIRS),$(wildcard $(d)/*.c) $(wildcard $(d)/*.cpp))
 TEST_OBJS := $(foreach s,$(TEST_SRCS),$(s:$(suffix $(s))=.o))
-TEST_EXES := $(TEST_OBJS:.o=.exe) $(TEST_OBJS:.o=_omf.exe)
+TEST_EXES-no := ./qt6_ice%
+TEST_EXES := $(filter-out $(TEST_EXES-no),$(TEST_OBJS:.o=.exe) $(TEST_OBJS:.o=_omf.exe))
+TEST_ETC := ./qt6_ice.o ./qt6_ice.obj
 
 CLEAN_ETC :=
 
@@ -41,7 +43,7 @@ CLEAN_ETC :=
 
 .PHONY: all clean
 
-all : $(TEST_EXES)
+all : $(TEST_EXES) $(TEST_ETC)
 
 c99/%.o   : CFLAGS += -std=c99
 c99/%.obj : CFLAGS += -std=c99
@@ -63,6 +65,9 @@ stack_protector_strong.obj: CFLAGS += -fstack-protector-strong
 
 stack_protector_strong.exe    : LDFLAGS += -fstack-protector-strong
 stack_protector_strong_omf.exe: LDFLAGS += -fstack-protector-strong
+
+qt6_ice.o  : CXXFLAGS += -g -O2 -std=gnu++17
+qt6_ice.obj: CXXFLAGS += -g -O2 -std=gnu++17
 
 defexename.exe: defexename.c
 	$(RM) $@
